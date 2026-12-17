@@ -37,13 +37,17 @@ Options weighed (2026-12-17):
   `toolbox-<tool>-api.vuongho.me`. That's one level under `vuongho.me`, so
   Cloudflare's free certificate covers it, and the address stays the same if
   the backend moves again (the watch app has its API address built in).
-- Nothing on the router is opened. One Cloudflare Tunnel on the VM carries
-  `*.vuongho.me` to Dokku's nginx on port 80, which picks the app by
-  hostname. Cloudflare handles HTTPS, so Dokku's Let's Encrypt plugin isn't
-  used.
+- Nothing on the router is opened. The homelab's existing Cloudflare Tunnel
+  (the cloudflared add-on on Home Assistant, routes set in the dashboard; see
+  `goodudetheboy/homelab`) gets one route per app to `http://dokku.lan:80`,
+  and Dokku's nginx picks the app by hostname. Cloudflare handles HTTPS, so
+  Dokku's Let's Encrypt plugin isn't used. These APIs have no Access app in
+  front: phones, the watch and other people call them without a login.
 - CI deploys over SSH through the same tunnel: `ssh-dokku.vuongho.me`, behind
   a Cloudflare Access app that only lets a service token in. GitHub Actions
   holds the token and a deploy-only SSH key.
+- The VM follows the homelab's conventions: a static `192.168.0.x` address,
+  a `dokku.lan` record in Pi-hole, and Gatus checks for each app.
 - Secrets live in Dokku (`dokku config:set`) instead of Secret Manager for
   these apps. Secret Manager keeps its copies as the record.
 - Setup steps: [`docs/homelab-dokku.md`](../homelab-dokku.md).
@@ -53,9 +57,14 @@ Options weighed (2026-12-17):
 - No fresh starts and no per-request bill. Instances stay up until the next
   deploy or reboot, and Dokku's zero-downtime deploys keep the old container
   serving until the new one passes its health check.
-- Availability now depends on the home internet, power and the one VM. A bus
-  board that's down when you're standing at the stop is the worst failure, so
-  njtransit-bus keeps its Cloud Run service as a fallback for the first weeks.
+- Availability now depends on the home internet, power, the ProDesk, the VM
+  and Home Assistant (it runs the tunnel). The ProDesk's NIC hung 6 times in
+  the 34 days before its 2026-11-18 fix (homelab repo,
+  `docs/fix/20261119-prodesk-nic-hang/`). A bus board that's down when you're
+  standing at the stop is the worst failure, so njtransit-bus keeps its Cloud
+  Run service as a fallback for the first weeks. If HA turns out to be the
+  weak link, a second cloudflared connector for the same tunnel can run on
+  the Dokku VM.
 - One more machine to keep patched (unattended-upgrades, Dokku upgrades by
   hand) and back up (Proxmox's scheduled VM backups; the apps themselves keep
   no data).
@@ -63,6 +72,6 @@ Options weighed (2026-12-17):
   around Docker, nginx and Heroku buildpacks, so the apps stay ordinary
   containers and leaving would mean a new deploy path, not a rewrite.
 - A cloud Claude session can't reach the VM directly (its network only allows
-  certain hosts). It changes the repo and CI deploys; hands-on work on the box
-  goes through the user, or through their computer attached with Remote
-  Control.
+  certain hosts). It changes the repo and CI deploys. Hands-on work on the box
+  goes through the user, or through the Claude RC instances on the homelab
+  (CT 100), which are on the LAN and get their own Dokku SSH key.
