@@ -33,6 +33,9 @@ homepage.
   njtransit-bus Cloud Run APIs (each only when its code changed), builds
   njtransit-bus's watch app when it changed (committing the APK back to main),
   and publishes Firestore rules
+- `docs/homelab-dokku.md` — setup checklist for the Dokku VM on the user's
+  Proxmox box, where always-on backends go (see
+  `docs/adr/0009-homelab-dokku-for-always-on-backends.md`)
 - `docs/` — toolbox-wide only, see below
 
 ## Docs are split per-app — read the right `CLAUDE.md`/`docs/` for the job
