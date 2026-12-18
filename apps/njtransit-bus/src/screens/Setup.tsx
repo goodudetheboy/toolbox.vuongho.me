@@ -3,6 +3,8 @@ import { nearestStops, searchStops, type Stop } from '../lib/api';
 import { shortName } from '../lib/format';
 import NameSheet from './NameSheet';
 import QrSheet from './QrSheet';
+import InstallSheet from './InstallSheet';
+import { isInstalled, useInstallPrompt } from '../lib/install';
 import { loadBookmarks, saveBookmarks, sameTrip, toSaved, type Bookmark, type SavedStop, type Trip } from '../lib/saved';
 
 interface Props {
@@ -23,6 +25,8 @@ export default function Setup({ initial, onGo }: Props) {
 
   const [showSaved, setShowSaved] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [showInstall, setShowInstall] = useState(false);
+  const install = useInstallPrompt();
   const [editing, setEditing] = useState<Bookmark | null>(null);
 
   function rename(b: Bookmark, title: string) {
@@ -95,6 +99,13 @@ export default function Setup({ initial, onGo }: Props) {
           <a className="small" href="/">
             TOOLBOX
           </a>
+          {!isInstalled() && (
+            <button className="icon-btn qr-btn" onClick={() => (install ? void install() : setShowInstall(true))} aria-label="Install as an app">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" aria-hidden="true">
+                <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+              </svg>
+            </button>
+          )}
           <button className="icon-btn qr-btn" onClick={() => setShowQr(true)} aria-label="Share as QR code">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
               <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" />
@@ -121,6 +132,7 @@ export default function Setup({ initial, onGo }: Props) {
         </svg>
       </button>
       {showQr && <QrSheet onClose={() => setShowQr(false)} />}
+      {showInstall && <InstallSheet onClose={() => setShowInstall(false)} />}
     </main>
   );
 }

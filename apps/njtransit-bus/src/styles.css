@@ -1102,3 +1102,15 @@ a {
     scroll-behavior: auto;
   }
 }
+
+.install-steps {
+  margin: 8px 0 32px;
+  padding-left: 1.3em;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.22;
+}
+
+.install-steps li + li {
+  margin-top: 16px;
+}

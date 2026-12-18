@@ -35,3 +35,14 @@ study-assistant and churn-machine already do this with `vite-plugin-pwa`
 - Checked on the production build (`firebase-tools serve`): the worker
   registers with scope `/njtransit-bus/`, Chrome reports no installability
   errors, and the app opens offline.
+
+## Addendum (2026-12-18): install button
+
+Installing used to need the browser's menu, which people don't find. The
+setup screen now has an install button (down-arrow, left of the QR button),
+hidden when the app is already running installed. Where Chrome has offered
+its install prompt (`beforeinstallprompt`, caught in `src/lib/install.ts` at
+startup since it can fire before React mounts), the button opens it directly.
+Everywhere else — every iPhone browser (iOS has no install API), Firefox, or
+Chrome before it decides the app is installable — it opens a sheet with the
+by-hand steps for that phone.
